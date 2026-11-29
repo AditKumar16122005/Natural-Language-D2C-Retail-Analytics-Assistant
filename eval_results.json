@@ -1,0 +1,80 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "total_cases": 10,
+  "first_pass_execution_rate_pct": 100.0,
+  "post_retry_execution_rate_pct": 100.0,
+  "exact_answer_accuracy_pct": 90.0,
+  "avg_latency_ms": 874.6,
+  "results": [
+    {
+      "question": "What is the total net revenue across all orders?",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 917.7,
+      "generated_sql": "SELECT ROUND(SUM(net_revenue), 2) AS total_net_revenue FROM orders"
+    },
+    {
+      "question": "Show total net revenue by brand ordered from highest to lowest.",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 950.9,
+      "generated_sql": "SELECT p.brand, ROUND(SUM(o.net_revenue), 2) AS total_net_revenue\nFROM orders o\nJOIN products p ON o.sku_id = p.sku_id\nGROUP BY p.brand\nORDER BY total_net_revenue DESC"
+    },
+    {
+      "question": "Which sales channel generated the highest total units sold?",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 796.1,
+      "generated_sql": "SELECT c.channel_name, SUM(o.units_sold) AS total_units_sold\nFROM orders o\nJOIN channels c ON o.channel_id = c.channel_id\nGROUP BY c.channel_id, c.channel_name\nORDER BY total_units_sold DESC\nLIMIT 1"
+    },
+    {
+      "question": "Calculate total net revenue for Quick Commerce channels only.",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 822.9,
+      "generated_sql": "SELECT ROUND(SUM(o.net_revenue), 2) AS total_net_revenue\nFROM orders o\nJOIN channels c ON o.channel_id = c.channel_id\nWHERE c.channel_type = 'Quick Commerce'"
+    },
+    {
+      "question": "List each product category and its total gross profit.",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 927.4,
+      "generated_sql": "SELECT p.category AS product_category,\n       ROUND(SUM(o.net_revenue - p.cogs * o.units_sold), 2) AS total_gross_profit\nFROM orders o\nJOIN products p ON o.sku_id = p.sku_id\nGROUP BY p.category"
+    },
+    {
+      "question": "How many SKU-warehouse pairs currently have stock_on_hand below reorder_level?",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 722.9,
+      "generated_sql": "SELECT COUNT(*) AS low_stock_pairs FROM inventory WHERE stock_on_hand < reorder_level"
+    },
+    {
+      "question": "Which warehouse city holds the highest total stock on hand?",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 926.6,
+      "generated_sql": "SELECT warehouse_city, SUM(stock_on_hand) AS total_stock_on_hand\nFROM inventory\nGROUP BY warehouse_city\nORDER BY total_stock_on_hand DESC\nLIMIT 1"
+    },
+    {
+      "question": "Show total discount amount given per region.",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 723.8,
+      "generated_sql": "SELECT\n    region,\n    ROUND(SUM(discount_amount), 2) AS total_discount_amount\nFROM orders\nGROUP BY region"
+    },
+    {
+      "question": "What are the top 3 SKUs by net revenue?",
+      "status": "EXEC_ONLY",
+      "attempts": 1,
+      "latency_ms": 1133.6,
+      "generated_sql": "SELECT o.sku_id,\n       p.sku_name,\n       ROUND(SUM(o.net_revenue), 2) AS total_net_revenue\nFROM orders o\nLEFT JOIN products p ON o.sku_id = p.sku_id\nGROUP BY o.sku_id, p.sku_name\nORDER BY total_net_revenue DESC\nLIMIT 3"
+    },
+    {
+      "question": "Find total units sold of Sunscreen products in the North region.",
+      "status": "PASS",
+      "attempts": 1,
+      "latency_ms": 824.1,
+      "generated_sql": "SELECT SUM(o.units_sold) AS total_units_sold\nFROM orders o\nJOIN products p ON o.sku_id = p.sku_id\nWHERE p.category = 'Sunscreen' AND o.region = 'North'"
+    }
+  ]
+}
